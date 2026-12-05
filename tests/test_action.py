@@ -36,7 +36,7 @@ def test_old_coin_critical_is_stop():
 def test_old_coin_destination_to_exchange_is_caution():
     a = decide("none", [], [mv(OLD_COIN_ENTITY, 50, likely=True)], {}, NOW)
     assert a.level == "caution" and "推定" in a.reasons[0]
-    assert "新しく買うのを控える" in a.headline and "【新規】" in a.headline
+    assert "新しく買わない" in a.headline and "【新規】" in a.headline
 
 
 def test_entity_to_exchange_accumulates_per_day():

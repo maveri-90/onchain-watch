@@ -86,7 +86,7 @@ def _report_action(a, state, act) -> int:
         write_action_file(a.action_file, act)
     if a.summary:
         print()
-        print(daily_summary(a.alert_log))
+        print(daily_summary(a.alert_log, hours=a.summary_hours))
     return ACTION_EXIT[act.level]
 
 
@@ -171,7 +171,8 @@ def main() -> int:
     w.add_argument("--action-file", default=None, help="いま有効な「やること」を保存する JSON")
     w.add_argument("--stop-exchange-btc", type=float, default=1000,
                    help="監視対象から取引所へ、同じ日にこの BTC 以上で「買わない・保有0%%へ」")
-    w.add_argument("--summary", action="store_true", help="直近24時間のまとめも表示する（1日1回の報告用）")
+    w.add_argument("--summary", action="store_true", help="直近のまとめも表示する（定時報告用）")
+    w.add_argument("--summary-hours", type=int, default=24, help="まとめの対象期間（時間）")
     s = sub.choices["scan"]
     s.add_argument("--from", dest="from_height", type=int, required=True)
     s.add_argument("--to", dest="to_height", type=int, required=True)

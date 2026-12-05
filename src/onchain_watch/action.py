@@ -4,8 +4,8 @@
 検証前の暫定ルール（docs/action_rules.md）。検証（研究ログ #7）の結果で更新する。
 
   none    : やること なし（記録のみ）。通知しない
-  caution : 7日間、新しく買うのを控える（保有はそのまま）
-  stop    : 7日間、新しく買わない・保有を0%に寄せる
+  caution : 7日間、新しく買わない（持っていればそのまま）
+  stop    : 7日間、持っていれば全部売る・新しく買わない
 
 ルール:
   1. サトシ時代のコインの移動そのもの（取引所ではない新しいアドレスへ）      → none
@@ -28,8 +28,8 @@ JST = timezone(timedelta(hours=9))
 RANK = {"none": 0, "caution": 1, "stop": 2}
 TEXT = {
     "none": "なし（記録のみ）",
-    "caution": "新しく買うのを控える（保有はそのまま）",
-    "stop": "新しく買わない・保有を0%に寄せる",
+    "caution": "新しく買わない（持っていればそのまま）",
+    "stop": "持っていれば全部売る・新しく買わない",
 }
 HOLD_DAYS = 7
 
@@ -143,7 +143,8 @@ def daily_summary(alert_log: str, now: datetime | None = None, hours: int = 24) 
                     s[2] += r.get("sent_btc", 0) if r.get("likely_exchange") else r.get("to_exchange_btc", 0)
                 else:
                     old.append(r)
-    lines = [f"直近{hours}時間のまとめ:"]
+    span = f"{hours // 24}日間" if hours % 24 == 0 and hours > 24 else f"{hours}時間"
+    lines = [f"直近{span}のまとめ:"]
     if old:
         lines.append(f"- サトシ時代のコイン: {len(old)}件・{sum(r.get('value_btc', 0) for r in old):,.0f} BTC が移動")
     for ent, (n, sent, ex) in wl.items():

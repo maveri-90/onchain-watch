@@ -6,7 +6,7 @@
 #
 # 終了コード（「やること」）: 0 = なし（記録のみ） / 10 = 買うのを控える / 20 = 買わない・保有0%へ
 #                            1 = 確認に失敗 / 2 = 記録の保存に失敗
-# JST 21時台の回は、直近24時間のまとめも表示する（1日1回の報告）
+# 日曜 JST 21時台の回は、直近7日間のまとめも表示する（週1回の報告）
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,7 +41,7 @@ fi
 
 # --- 1回確認する（取りこぼしがあっても1回24ブロックまで。残りは次回）
 SUMMARY=()
-if [ "$(TZ=Asia/Tokyo date +%H)" = "21" ] || [ "${FORCE_SUMMARY:-0}" = "1" ]; then SUMMARY=(--summary); fi
+if [ "$(TZ=Asia/Tokyo date +%u%H)" = "721" ] || [ "${FORCE_SUMMARY:-0}" = "1" ]; then SUMMARY=(--summary --summary-hours 168); fi
 python3 main.py watch --once --max-blocks 24 \
   --state "$WT/state/watch_state.json" --alert-log "$WT/state/alerts.jsonl" \
   --action-file "$WT/state/action.json" "${SUMMARY[@]}"
