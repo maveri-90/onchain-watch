@@ -5,3 +5,5 @@ state/
 .env
 .env.*
 .watch_state/
+data/research/
+.research_data/
