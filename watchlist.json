@@ -16,6 +16,40 @@
    "attribution": "分析会社（Arkham）の表示と大口アドレス一覧の表示。残高 94,643 BTC が、2022年に司法省が発表した押収量（約 94,636 BTC）とほぼ一致。司法省の資料での直接の確認はまだ（2026-12-05 時点）。ChainQuery には別の持ち主名の表示もある",
    "note": "2026-12-05 時点で 94,643 BTC。少額の入金以外に送金の記録なし。2026-10-08 に報じられた 12,267 BTC の移動は別のアドレスから",
    "added": "2026-12-05"
+  },
+  {
+   "label": "エルサルバドル政府（国家ビットコイン局）",
+   "category": "government",
+   "chain": "bitcoin",
+   "addresses": [
+    "32N6ugHCwxQ7esqSY6dwmanDx2onLHCdyp",
+    "32ixEdVJWo3kmvJGMTZq5jAQVZZeuwnqzo",
+    "33heTZ5DNKVeCDrknBvZnk95f7rzVYC6X4",
+    "3544w8kqR1SFKwysmidDz4LHrLJv58rP4o",
+    "359jBt2XuTdgk6YEz1WwhwMwrzTd7Qb3Gw",
+    "37jS98twXbuDHMVDvZCEaAyqBngD2XmKTr",
+    "38BSq1sUaGFxDVdqhCraRMg1Kgh4wpTbfG",
+    "38PKBmzVrmuiGnSMzSsLGXUXP61LCf1t9T",
+    "38czTLv6ufGFjqLgiRdaQpDduErqszgfDX",
+    "39bEbJWGAYjpRvoJfDUEY4cQaFtJgDgdvH",
+    "3ARCzX8kjALXjfnAhEbyfqXLiRUpNJJfa3",
+    "3DrHiHzfAKnne3zn8pqJdxJQhRFtW1jnMG",
+    "3ExoWb4ZwU5F8rRHGfQdeqLtK2AgP4jjwt",
+    "3Fh6QjPzfu2LWYxVYqRZ45QPTja1PrFmNC",
+    "3KXKHH5hhiYkx9nfJdUxZL3ivrVSnQNfKz",
+    "3Ky5QojgyfdfaQ7hoPQfio4BCLtavsPqsB",
+    "3KzeoYiSFaRxPktmdoehuXRNmE1hZQM2Cp",
+    "3McfTktodPWHwigfg7e9pQti4wXYKP47LW",
+    "3QUddmvT36K4edS9AsKGHydygM8MavXSbc",
+    "3QhNpAuMJjN6WJNWmHuZQHyBcTxrrWpS5g"
+   ],
+   "sources": [
+    "https://bitcoin.gob.sv/",
+    "https://bitcoin.gob.sv/api/v1/wallet/ONBTC"
+   ],
+   "attribution": "政府の公式サイト bitcoin.gob.sv が「ONBTC」として表示しているアドレス一覧（政府自身による公開）。scripts/refresh_el_salvador.py で取り直せる",
+   "note": "2026-12-05 時点で 20アドレス・合計 7,855 BTC（mempool.space で確認）。2025年から 1アドレス 500 BTC 以下に分散",
+   "added": "2026-12-05"
   }
  ]
 }
