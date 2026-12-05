@@ -7,19 +7,24 @@
 - [ ] 未承認の取引（mempool）の監視（約10分早く気づける）
 - [ ] 公開鍵が露出した P2PKH コイン（使い回しアドレス）への拡大
 
-## 段階2: 重要人物・機関の監視
+## 段階2: 重要人物・機関の監視（仕組みは実装済み・リストは確認中）
+- [x] 監視リストの読み込みと形式チェック（出典のないエントリはエラー）
+- [x] 対象アドレスからの送金の検出（お釣りを除く）、取引所への送金の判定
+- [x] 大口の送り先の自動追跡（`--follow-min-btc`、既定 100 BTC）
+- [ ] 監視リストの中身（出典を確認し、1件ずつ了承を得てから追加）
+
 対象は、**所有者が公表している、または信頼できる情報源で広く特定されているアドレスに限ります。**
 一般の個人を特定・追跡する目的では使いません。各アドレスには必ず出典を付けます。
 
-監視リストの形式（`watchlist.json`、未作成）:
+監視リストの形式（`watchlist.json` の `entities`）。取引所は送り先の判定用で、既定では監視しない（`monitor: false`）:
 ```json
 [
   {
     "label": "（機関名）",
-    "category": "government | exchange | etf | fund | company | public_figure",
+    "category": "government | trustee | exchange | etf | fund | company | public_figure",
     "chain": "bitcoin",
     "addresses": ["（出典で確認したアドレス）"],
-    "source": "（帰属を示す公開情報の URL）",
+    "sources": ["（帰属を示す公開情報の URL）"],
     "note": "（例: 押収したBTCの保管先）"
   }
 ]

@@ -1,0 +1,118 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from onchain_watch.watchlist import (Entity, check_watchlist, classify_moves, describe_moves,  # noqa: E402
+                                     load_watchlist)
+
+S = 100_000_000
+GOV = "bc1q" + "g" * 38
+GOV2 = "1GovSecondAddressXXXXXXXXXXXXXXXXX"
+EX = "bc1q" + "x" * 38
+NEW = "bc1q" + "n" * 38
+OTHER = "3OtherPersonAddressXXXXXXXXXXXXXXX"
+
+
+def tx(txid, h, vin, vout):
+    return {"txid": txid, "status": {"confirmed": True, "block_height": h, "block_time": 1_700_000_000},
+            "vin": [{"prevout": {"scriptpubkey_address": a, "value": v}} for a, v in vin],
+            "vout": [{"scriptpubkey_address": a, "value": v} for a, v in vout]}
+
+
+class FakeAPI:
+    def __init__(self, txs_by_addr):
+        self.txs = txs_by_addr
+        self.calls = []
+
+    def address_txs(self, address, after_txid=None):
+        self.calls.append((address, after_txid))
+        lst = self.txs.get(address, [])
+        if after_txid:
+            i = [t["txid"] for t in lst].index(after_txid)
+            lst = lst[i + 1:]
+        return lst[:25]
+
+
+def ents(follow=True):
+    return [Entity("政府A", "government", [GOV, GOV2], ["https://example.org/a"], follow=follow),
+            Entity("取引所X", "exchange", [EX], ["https://example.org/x"], monitor=False, follow=False)]
+
+
+def test_outflow_change_and_exchange():
+    t = tx("t1", 105, [(GOV, 1000 * S)], [(EX, 300 * S), (OTHER, 5 * S), (GOV, 695 * S)])
+    api = FakeAPI({GOV: [t]})
+    moves = check_watchlist(api, ents(follow=False), 100, 110, {}, pause=0)
+    assert len(moves) == 1
+    m = moves[0]
+    assert m.sent_btc == pytest.approx(305)
+    assert m.to_exchange_btc == pytest.approx(300)
+    assert m.destinations[0]["label"] == "取引所X"
+    assert classify_moves(moves) == "warning"
+    assert "取引所へ 300.00 BTC" in describe_moves(moves)
+
+
+def test_inflow_and_out_of_range_ignored():
+    inflow = tx("in", 105, [(OTHER, 10 * S)], [(GOV, 10 * S)])
+    old = tx("old", 90, [(GOV, 50 * S)], [(OTHER, 50 * S)])
+    future = tx("fut", 120, [(GOV, 50 * S)], [(OTHER, 50 * S)])
+    api = FakeAPI({GOV: [future, inflow, old]})
+    assert check_watchlist(api, ents(), 100, 110, {}, pause=0) == []
+
+
+def test_internal_shuffle_is_not_a_send():
+    t = tx("t", 105, [(GOV, 100 * S)], [(GOV2, 100 * S)])
+    api = FakeAPI({GOV: [t], GOV2: [t]})
+    moves = check_watchlist(api, ents(), 100, 110, {}, pause=0)
+    assert len(moves) == 1 and moves[0].sent_btc == 0
+    assert classify_moves(moves) == "none"
+
+
+def test_follow_large_unknown_destination():
+    t1 = tx("t1", 105, [(GOV, 1000 * S)], [(NEW, 999 * S)])
+    t2 = tx("t2", 108, [(NEW, 999 * S)], [(EX, 999 * S)])
+    api = FakeAPI({GOV: [t1], NEW: [t2]})
+    derived = {}
+    moves = check_watchlist(api, ents(), 100, 110, derived, pause=0)
+    assert NEW in derived and derived[NEW]["from_txid"] == "t1"
+    assert moves[0].followed == [NEW]
+    # 次回: 追跡中のアドレスから取引所へ
+    moves2 = check_watchlist(api, ents(), 106, 110, derived, pause=0)
+    assert [m.txid for m in moves2] == ["t2"]
+    assert moves2[0].entity == "政府A" and moves2[0].to_exchange_btc == pytest.approx(999)
+
+
+def test_small_destination_not_followed():
+    t = tx("t1", 105, [(GOV, 50 * S)], [(NEW, 50 * S)])
+    derived = {}
+    check_watchlist(FakeAPI({GOV: [t]}), ents(), 100, 110, derived, pause=0)
+    assert derived == {}
+
+
+def test_pagination():
+    many = [tx(f"t{i}", 200 - i, [(OTHER, S)], [(GOV, S)]) for i in range(30)]
+    many.append(tx("send", 150, [(GOV, 200 * S)], [(OTHER, 200 * S)]))
+    api = FakeAPI({GOV: many})
+    moves = check_watchlist(api, ents(), 140, 200, {}, pause=0)
+    assert [m.txid for m in moves] == ["send"]
+    assert len([c for c in api.calls if c[0] == GOV]) == 2
+
+
+def test_load_watchlist_validation(tmp_path):
+    good = {"entities": [{"label": "政府A", "category": "government", "addresses": [GOV],
+                          "sources": ["https://example.org"]}]}
+    p = tmp_path / "w.json"
+    p.write_text(json.dumps(good), encoding="utf-8")
+    assert load_watchlist(str(p))[0].monitor is True
+    bad = {"entities": [{"label": "出典なし", "category": "government", "addresses": [GOV]},
+                        {"label": "形式違い", "category": "government", "addresses": ["0xabc"], "sources": ["x"]}]}
+    p.write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(ValueError, match="出典"):
+        load_watchlist(str(p))
+
+
+def test_repo_watchlist_is_valid():
+    load_watchlist(str(Path(__file__).resolve().parents[1] / "watchlist.json"))

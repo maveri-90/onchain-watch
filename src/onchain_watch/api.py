@@ -52,3 +52,8 @@ class ChainAPI:
         if txid not in self._tx_cache:
             self._tx_cache[txid] = json.loads(self._get(f"/tx/{txid}"))
         return self._tx_cache[txid]
+
+    def address_txs(self, address: str, after_txid: str | None = None) -> list[dict]:
+        """アドレスの確定済み取引（新しい順に最大25件）。after_txid を渡すとその続き。"""
+        path = f"/address/{address}/txs/chain" + (f"/{after_txid}" if after_txid else "")
+        return json.loads(self._get(path))
