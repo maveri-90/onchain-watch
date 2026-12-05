@@ -1,5 +1,5 @@
 {
- "last_height": 978913,
+ "last_height": 978917,
  "note": "2026-12-05 に古いコインの連続移動を見つけたため、ブロック 978,877 から確認を始める",
  "watch_derived": {
   "bc1q9v5ewrg3nj8swpk50myv6d8fgexx4tcqdegtezwjta6w44pr6m7sjnvg7y": {
@@ -106,12 +106,23 @@
    "entity": "サトシ時代のコインの移動先",
    "from_txid": "637429e4d4cf1f7db39b17f35f5a80aac37ebd934415a1361b9f86054bf310ae",
    "added_height": 978913
+  },
+  "bc1qz0acyjqkmgwpxekm56auep9n844sgz9n736j7stj7vpsw86wq7wqyafmlf": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "e435b2c34ae537969d4dfd1cd9f010d320d7ad9ea875518657cead69b88078ac",
+   "added_height": 978914
   }
  },
- "updated_at": "2026-12-05T17:41:57.473358+00:00",
+ "updated_at": "2026-12-05T18:41:43.593666+00:00",
  "exchange_daily": {},
- "action": {},
+ "action": {
+  "level": "stop",
+  "until": "2026-12-09 03:41",
+  "reason": "初期の採掘報酬が 2026-12-06 に 4件 使われた（E1: 1日4件以上。過去の検証で、その後3日間は平常時より下がる傾向）",
+  "since": "2026-12-06 03:41"
+ },
  "old_daily": {
-  "2026-12-06": 3
- }
+  "2026-12-06": 4
+ },
+ "e1_last": "2026-12-06"
 }
