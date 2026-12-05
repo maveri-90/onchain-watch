@@ -65,6 +65,21 @@
    "monitor": false,
    "follow": false,
    "added": "2026-12-05"
+  },
+  {
+   "label": "テザー社（準備金）",
+   "category": "company",
+   "chain": "bitcoin",
+   "addresses": [
+    "bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4"
+   ],
+   "sources": [
+    "https://www.theblock.co/post/397632/tether-moves-over-70-million-in-bitcoin-to-reserve-wallet-arkham",
+    "https://news.bitcoin.com/crypto-news/tethers-bitcoin-fortune-extends-beyond-publicly-identified-wallet/"
+   ],
+   "attribution": "分析会社（Arkham）の表示を複数の報道が引用。資金はグループ会社の取引所 Bitfinex から。テザー社自身はアドレスを公表していない",
+   "note": "2026-12-05 時点で 96,932 BTC（報道の数字と一致）",
+   "added": "2026-12-05"
   }
  ]
 }
