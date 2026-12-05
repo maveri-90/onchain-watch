@@ -50,6 +50,21 @@
    "attribution": "政府の公式サイト bitcoin.gob.sv が「ONBTC」として表示しているアドレス一覧（政府自身による公開）。scripts/refresh_el_salvador.py で取り直せる",
    "note": "2026-12-05 時点で 20アドレス・合計 7,855 BTC（mempool.space で確認）。2025年から 1アドレス 500 BTC 以下に分散",
    "added": "2026-12-05"
+  },
+  {
+   "label": "OKX",
+   "category": "exchange",
+   "chain": "bitcoin",
+   "addresses_file": "data/exchanges/okx_btc.json",
+   "sources": [
+    "https://www.okx.com/proof-of-reserves",
+    "https://www.okx.com/en-us/proof-of-reserves/download"
+   ],
+   "attribution": "OKX 自身が準備金の証明として公開したアドレス一覧（2026-11-01 時点・6,724件・合計 162,592 BTC。公式ページの数字と一致）。各アドレスに OKX の署名付きメッセージがある",
+   "note": "送り先の判定用（monitor=false）。毎月の新しいファイルで更新する",
+   "monitor": false,
+   "follow": false,
+   "added": "2026-12-05"
   }
  ]
 }

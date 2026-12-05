@@ -116,3 +116,31 @@ def test_load_watchlist_validation(tmp_path):
 
 def test_repo_watchlist_is_valid():
     load_watchlist(str(Path(__file__).resolve().parents[1] / "watchlist.json"))
+
+
+def test_addresses_file_and_old_coin_entity(tmp_path):
+    (tmp_path / "ex.json").write_text(json.dumps({"addresses": [EX]}), encoding="utf-8")
+    w = {"entities": [{"label": "取引所X", "category": "exchange", "addresses_file": "ex.json", "sources": ["s"]}]}
+    (tmp_path / "w.json").write_text(json.dumps(w), encoding="utf-8")
+    es = load_watchlist(str(tmp_path / "w.json"))
+    assert es[0].addresses == [EX] and es[0].monitor is False
+    assert es[-1].category == "old_coins"
+
+
+def test_follow_old_coin_destination_to_exchange(tmp_path):
+    from types import SimpleNamespace
+    from onchain_watch.watchlist import OLD_COIN_ENTITY, follow_old_coin_moves
+    old_move = SimpleNamespace(txid="old", block_height=105)
+    t2 = tx("t2", 108, [(NEW, 50 * S)], [(EX, 50 * S)])
+
+    class API(FakeAPI):
+        def tx(self, txid):
+            return {"vout": [{"scriptpubkey_address": NEW, "value": 50 * S}]}
+
+    api = API({NEW: [t2]})
+    derived = {}
+    assert follow_old_coin_moves(api, [old_move], derived) == [NEW]
+    es = ents() + [Entity(OLD_COIN_ENTITY, "old_coins", [], ["x"])]
+    moves = check_watchlist(api, es, 105, 110, derived, pause=0)
+    assert moves[0].entity == OLD_COIN_ENTITY and moves[0].to_exchange_btc == pytest.approx(50)
+    assert classify_moves(moves) == "warning"

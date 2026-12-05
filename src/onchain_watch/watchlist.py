@@ -20,7 +20,8 @@ import time
 from dataclasses import asdict, dataclass, field
 
 SATS = 100_000_000
-CATEGORIES = {"government", "trustee", "exchange", "etf", "fund", "company", "public_figure"}
+CATEGORIES = {"government", "trustee", "exchange", "etf", "fund", "company", "public_figure", "old_coins"}
+OLD_COIN_ENTITY = "サトシ時代のコインの移動先"
 _ADDR_RE = re.compile(r"^(bc1[02-9ac-hj-np-z]{11,87}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$")
 
 
@@ -55,8 +56,14 @@ def load_watchlist(path: str) -> list[Entity]:
     with open(path, encoding="utf-8") as f:
         raw = json.load(f)
     out, errors = [], []
+    base = os.path.dirname(os.path.abspath(path))
     for i, e in enumerate(raw.get("entities", raw) if isinstance(raw, dict) else raw):
         name = e.get("label") or f"#{i}"
+        if e.get("addresses_file"):  # 件数の多い一覧は別ファイル（{"addresses": [...]} か配列）
+            with open(os.path.join(base, e["addresses_file"]), encoding="utf-8") as f:
+                extra = json.load(f)
+            e = {**e, "addresses": list(e.get("addresses", [])) + list(
+                extra["addresses"] if isinstance(extra, dict) else extra)}
         sources = e.get("sources") or ([e["source"]] if e.get("source") else [])
         cat = e.get("category", "")
         if cat not in CATEGORIES:
@@ -70,6 +77,9 @@ def load_watchlist(path: str) -> list[Entity]:
         out.append(Entity(label=name, category=cat, addresses=list(e.get("addresses", [])), sources=sources,
                           note=e.get("note", ""), monitor=e.get("monitor", not is_ex),
                           follow=e.get("follow", not is_ex)))
+    out.append(Entity(label=OLD_COIN_ENTITY, category="old_coins", addresses=[],
+                      sources=["onchain-watch の検出（段階1）"],
+                      note="サトシ時代のコインが移された先。検出時に自動で追跡対象に加える"))
     if errors:
         raise ValueError("watchlist.json に誤りがあります:\n  " + "\n  ".join(errors))
     return out
@@ -146,6 +156,18 @@ def check_watchlist(api, entities: list[Entity], after_height: int, to_height: i
             if pause:
                 time.sleep(pause)
     return sorted(moves, key=lambda m: (m.block_height, m.entity))
+
+
+def follow_old_coin_moves(api, moves, derived: dict, max_derived: int = 500) -> list[str]:
+    """サトシ時代のコインの移動先（取引の出力）を追跡対象に加える。加えたアドレスを返す。"""
+    added = []
+    for m in moves:
+        for o in api.tx(m.txid).get("vout", []):
+            a = o.get("scriptpubkey_address")
+            if a and a not in derived and len(derived) < max_derived:
+                derived[a] = {"entity": OLD_COIN_ENTITY, "from_txid": m.txid, "added_height": m.block_height}
+                added.append(a)
+    return added
 
 
 def classify_moves(moves: list[EntityMove], info_btc: float = 10.0, warn_btc: float = 100.0,

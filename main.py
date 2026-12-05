@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from onchain_watch import notify  # noqa: E402
 from onchain_watch.api import ChainAPI  # noqa: E402
 from onchain_watch.watcher import LEVELS, State, describe, run_scan  # noqa: E402
-from onchain_watch.watchlist import check_watchlist, classify_moves, describe_moves, load_watchlist, to_record  # noqa: E402
+from onchain_watch.watchlist import check_watchlist, follow_old_coin_moves, classify_moves, describe_moves, load_watchlist, to_record  # noqa: E402
 
 EXIT = {"none": 0, "info": 0, "warning": 10, "critical": 20}
 
@@ -90,6 +90,10 @@ def cmd_watch(a) -> int:
                 level, moves = run_scan(api, range(start, end + 1), _cfg(a), a.alert_log)
                 _alert(level, moves, a)
                 derived = state.data.setdefault("watch_derived", {})
+                if moves:
+                    added = follow_old_coin_moves(api, moves, derived)
+                    if added:
+                        print(f"  ＋ 移動先 {len(added)}件を追跡対象に加えました")
                 wl = _watchlist(api, a, start - 1, end, derived)
                 state.save(end)
                 worst = max(worst, level, wl, key=LEVELS.index)
