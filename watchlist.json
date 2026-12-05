@@ -1,4 +1,21 @@
 {
  "_説明": "重要人物・機関の監視リスト。所有者が公表している、または信頼できる情報源で広く特定されているアドレスだけを、出典付きで載せる。一般の個人は載せない。形式は docs/roadmap.md を参照。",
- "entities": []
+ "entities": [
+  {
+   "label": "アメリカ政府（Bitfinexハック事件の押収分）",
+   "category": "government",
+   "chain": "bitcoin",
+   "addresses": [
+    "bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt"
+   ],
+   "sources": [
+    "https://www.binance.com/en/square/post/1110863",
+    "https://coincodex.com/article/31694/bitcoin-rich-list/",
+    "https://chainquery.com/address/bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt"
+   ],
+   "attribution": "分析会社（Arkham）の表示と大口アドレス一覧の表示。残高 94,643 BTC が、2022年に司法省が発表した押収量（約 94,636 BTC）とほぼ一致。司法省の資料での直接の確認はまだ（2026-12-05 時点）。ChainQuery には別の持ち主名の表示もある",
+   "note": "2026-12-05 時点で 94,643 BTC。少額の入金以外に送金の記録なし。2026-10-08 に報じられた 12,267 BTC の移動は別のアドレスから",
+   "added": "2026-12-05"
+  }
+ ]
 }
