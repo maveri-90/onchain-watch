@@ -4,7 +4,9 @@
 #
 #   bash scripts/cloud_watch_run.sh
 #
-# 終了コード: 0 = 異常なし / 10 = 警告 / 20 = 重大 / 1 = 確認に失敗 / 2 = 記録の保存に失敗
+# 終了コード（「やること」）: 0 = なし（記録のみ） / 10 = 買うのを控える / 20 = 買わない・保有0%へ
+#                            1 = 確認に失敗 / 2 = 記録の保存に失敗
+# JST 21時台の回は、直近24時間のまとめも表示する（1日1回の報告）
 set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,10 +40,13 @@ fi
 [ -f "$WT/state/exchanges/okx_btc.json" ] && cp "$WT/state/exchanges/okx_btc.json" data/exchanges/okx_btc.json
 
 # --- 1回確認する（取りこぼしがあっても1回24ブロックまで。残りは次回）
+SUMMARY=()
+if [ "$(TZ=Asia/Tokyo date +%H)" = "21" ] || [ "${FORCE_SUMMARY:-0}" = "1" ]; then SUMMARY=(--summary); fi
 python3 main.py watch --once --max-blocks 24 \
-  --state "$WT/state/watch_state.json" --alert-log "$WT/state/alerts.jsonl"
+  --state "$WT/state/watch_state.json" --alert-log "$WT/state/alerts.jsonl" \
+  --action-file "$WT/state/action.json" "${SUMMARY[@]}"
 CODE=$?
-case "$CODE" in 0) STATUS=ok ;; 10) STATUS=warning ;; 20) STATUS=critical ;; *) STATUS=error ;; esac
+case "$CODE" in 0) STATUS=ok ;; 10) STATUS=caution ;; 20) STATUS=stop ;; *) STATUS=error ;; esac
 
 mkdir -p "$WT/state"
 [ -f "$WT/state/run_log.csv" ] || echo "time_jst,status" > "$WT/state/run_log.csv"
