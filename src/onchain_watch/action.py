@@ -9,13 +9,15 @@
 
 ルール:
   1. サトシ時代のコインの移動そのもの（取引所ではない新しいアドレスへ）      → none
-     ただし1回の確認で合計 critical_btc（既定500 BTC）以上                    → stop
+     ただし JST の1日に、初期の採掘報酬（ブロック 0〜100,000）が4件以上使われた
+     （研究ログ #7 の E1。事前登録の基準で「3日間 保有0%」を採用。7日以内の再発は数えない） → stop（3日間）
+     1回の確認で合計 critical_btc（既定500 BTC）以上                         → stop（7日間）
   2. サトシ時代のコインの移動先（追跡中）から取引所へ（推定を含む）            → caution
   3. 政府などの監視対象から取引所へ（推定を含む）、同じ対象・同じ日（JST）に
      合計 1,000 BTC 以上                                                      → stop（事前登録 H-B）
   4. それ以外                                                                 → none
 
-一度出した caution / stop は期限（7日後）まで続く。期限内に同じかより強い合図が出たら期限を延ばす。
+一度出した caution / stop は期限まで続く。期限内に、より強い合図か、同じ強さで期限の遅い合図が出たら置き換える。
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ TEXT = {
     "stop": "持っていれば全部売る・新しく買わない",
 }
 HOLD_DAYS = 7
+E1_COUNT, E1_HOLD_DAYS, E1_COOLDOWN = 4, 3, 7   # 研究ログ #7（変更しない）
 
 
 @dataclass
@@ -62,17 +65,38 @@ def decide(old_level: str, old_moves: list, wl_moves: list, state: dict,
     now = now or jst_now()
     act = Action()
 
-    def raise_to(level: str, reason: str) -> None:
+    days = {"v": 0}
+
+    def raise_to(level: str, reason: str, hold: int = HOLD_DAYS) -> None:
         act.reasons.append(reason)
-        if RANK[level] > RANK[act.level]:
+        if RANK[level] > RANK[act.level] or (level == act.level and hold > days["v"]):
+            if RANK[level] > RANK[act.level]:
+                days["v"] = 0
             act.level = level
+            days["v"] = max(days["v"], hold)
 
     # 1. サトシ時代のコインそのもの
     if old_moves:
         total = sum(m.value_btc for m in old_moves)
+        od = state.setdefault("old_daily", {})
+        for m in old_moves:
+            if m.from_coinbase and m.prev_height <= 100_000:
+                day = jst_now(m.block_time).strftime("%Y-%m-%d")
+                od[day] = od.get(day, 0) + 1
+        for d in list(od):
+            if d < (now - timedelta(days=10)).strftime("%Y-%m-%d"):
+                del od[d]
+        e1_days = sorted(d for d, n in od.items() if n >= E1_COUNT)
+        last = state.get("e1_last", "")
+        fired = [d for d in e1_days if not last or d > (datetime.strptime(last, "%Y-%m-%d")
+                                                         + timedelta(days=E1_COOLDOWN)).strftime("%Y-%m-%d")]
         if old_level == "critical":
             raise_to("stop", f"サトシ時代のコインが1回の確認で合計 {total:,.0f} BTC 動いた（大量）")
-        else:
+        if fired:
+            state["e1_last"] = fired[-1]
+            raise_to("stop", f"初期の採掘報酬が {fired[-1]} に {od[fired[-1]]}件 使われた（E1: 1日4件以上。"
+                             f"過去の検証で、その後3日間は平常時より下がる傾向）", E1_HOLD_DAYS)
+        elif old_level != "critical":
             act.reasons.append(f"サトシ時代のコインが {len(old_moves)}件・{total:,.0f} BTC 動いた"
                                f"（取引所ではない新しいアドレスへ。保管先の移し替えとみなし記録のみ）")
 
@@ -102,8 +126,11 @@ def decide(old_level: str, old_moves: list, wl_moves: list, state: dict,
     cur = state.get("action") or {}
     if cur and cur.get("until", "") <= now.strftime("%Y-%m-%d %H:%M"):
         cur = {}
-    if act.level != "none" and RANK[act.level] >= RANK.get(cur.get("level", "none"), 0):
-        cur = {"level": act.level, "until": (now + timedelta(days=HOLD_DAYS)).strftime("%Y-%m-%d %H:%M"),
+    new_until = (now + timedelta(days=days["v"] or HOLD_DAYS)).strftime("%Y-%m-%d %H:%M")
+    cur_rank = RANK.get(cur.get("level", "none"), 0)
+    if act.level != "none" and (RANK[act.level] > cur_rank
+                                or (RANK[act.level] == cur_rank and new_until > cur.get("until", ""))):
+        cur = {"level": act.level, "until": new_until,
                "reason": act.reasons[-1] if act.reasons else "", "since": now.strftime("%Y-%m-%d %H:%M")}
     state["action"] = cur
     act.active = cur.get("level", "none")

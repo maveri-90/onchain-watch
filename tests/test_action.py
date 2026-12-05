@@ -11,8 +11,11 @@ NOW = datetime(2026, 12, 5, 22, 0, tzinfo=JST)
 
 
 class Old:
-    def __init__(self, btc):
+    def __init__(self, btc, coinbase=False, t=None, h=30000):
         self.value_btc = btc
+        self.from_coinbase = coinbase
+        self.prev_height = h
+        self.block_time = t if t is not None else int(NOW.timestamp())
 
 
 def mv(entity, sent, to_ex=0.0, likely=False):
@@ -82,3 +85,26 @@ def test_daily_summary(tmp_path):
     ]), encoding="utf-8")
     s = daily_summary(str(p), NOW)
     assert "1件・50 BTC" in s and "米国政府: 1件" in s
+
+
+def test_e1_four_early_coinbase_spends_in_a_day_is_stop_for_3_days():
+    st = {}
+    a = decide("warning", [Old(50, True)] * 3, [], st, NOW)
+    assert a.level == "none"
+    a = decide("warning", [Old(50, True)], [], st, NOW + timedelta(minutes=50))
+    assert a.level == "stop" and a.until == "2026-12-08 22:50" and "E1" in a.reasons[0]
+    # 同じ日の5件目、7日以内の再発は数えない
+    assert decide("warning", [Old(50, True)], [], st, NOW + timedelta(hours=1)).level == "none"
+    later = NOW + timedelta(days=5)
+    a = decide("warning", [Old(50, True, int(later.timestamp()))] * 4, [], st, later)
+    assert a.level == "none" and a.active == "none"
+    # 採掘報酬でないもの・ブロック 100,000 より後のものは数えない
+    st2 = {}
+    assert decide("warning", [Old(50)] * 4 + [Old(50, True, h=150000)] * 4, [], st2, NOW).level == "none"
+
+
+def test_shorter_stop_does_not_shorten_longer_one():
+    st = {}
+    decide("critical", [Old(600)], [], st, NOW)  # 7日間
+    a = decide("warning", [Old(50, True)] * 4, [], st, NOW + timedelta(days=1))
+    assert a.level == "stop" and a.until == "2026-12-12 22:00"
