@@ -1,5 +1,5 @@
 {
- "last_height": 978917,
+ "last_height": 978923,
  "note": "2026-12-05 に古いコインの連続移動を見つけたため、ブロック 978,877 から確認を始める",
  "watch_derived": {
   "bc1q9v5ewrg3nj8swpk50myv6d8fgexx4tcqdegtezwjta6w44pr6m7sjnvg7y": {
@@ -111,9 +111,49 @@
    "entity": "サトシ時代のコインの移動先",
    "from_txid": "e435b2c34ae537969d4dfd1cd9f010d320d7ad9ea875518657cead69b88078ac",
    "added_height": 978914
+  },
+  "bc1q8efnaw2ews8nwkky3x09v7jevqrv8fymh5kweuqt4jjf465a2lhskxjnvk": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "d724969fe2325accdc319bb43939eb87373c83c0455c9608ab868b0ecdc0f820",
+   "added_height": 978918
+  },
+  "bc1q8d36hty9gjm3a6mvq39cfl5ms5lpys0zver0wamshn3mxd638fxsthe2n3": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "3631557029294fac865076870b85163e6fc724dbe7d5d41943251508d3157fb8",
+   "added_height": 978919
+  },
+  "bc1qttyefvdx5w4c7xgnj28tltk6gc4rtk8np3j43m542m5u66vv8dwqnmtc3s": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "8608c2e1183639f4e24f20d21066c6bf94db17ae23794da861520e152a8df3e3",
+   "added_height": 978920
+  },
+  "bc1qtzd8zs338arlvg9cpcxznjxqwsz60d3c76h74myrrr2hgw68n2hq8ayhtp": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "5b737d5a4f53ab63d390339a2b02fb58437900026e29eafae8977762984d6c0f",
+   "added_height": 978921
+  },
+  "bc1qgczr3dq0tyk4em85kaeg5dv4ekramgrl55du0x40u3nc0rxvg65q8r6tkd": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "9f9c0fb9f81a5c37cb3a789c735108e65d0467bdd634356e33929a6e67c1aaba",
+   "added_height": 978921
+  },
+  "bc1q02n98vd6kz9z429mm53tt0m37swzjeuyrckvjapk65q98fq0zs2q7n8er6": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "5a61fcd6274ca917cecabfab1063f4a1dee0503c831632a50df0696b6444dc2e",
+   "added_height": 978921
+  },
+  "bc1q5sp43yntagg5d336wmdfqvgnpsr2tkt7j50tnaaw3u56sa6d7ursjcu4h5": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "b3f35305f4d34409c4162ee3a0e8c687ac45722a87f371dcc2a2f48fafd4a733",
+   "added_height": 978922
+  },
+  "bc1qym08g05gj2774jkpfy00ppqq2uuptdc0uetehra79p74zvqdsaaqxdqmsu": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "e308e4fd85555557921626f5c09a4d6dbe7d77aef1f923e3d042ce20914c58a4",
+   "added_height": 978922
   }
  },
- "updated_at": "2026-12-05T18:41:43.593666+00:00",
+ "updated_at": "2026-12-05T19:42:10.935467+00:00",
  "exchange_daily": {},
  "action": {
   "level": "stop",
@@ -122,7 +162,7 @@
   "since": "2026-12-06 03:41"
  },
  "old_daily": {
-  "2026-12-06": 4
+  "2026-12-06": 12
  },
  "e1_last": "2026-12-06"
 }
