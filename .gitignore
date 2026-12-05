@@ -4,3 +4,4 @@ __pycache__/
 state/
 .env
 .env.*
+.watch_state/
