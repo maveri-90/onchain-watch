@@ -30,6 +30,13 @@ else
   printf '# onchain-watch の記録\n\nscripts/cloud_watch_run.sh が更新します。手で編集しないでください。\n' > "$WT/README.md"
 fi
 
+# --- 取引所のアドレス一覧（OKX）: 1日1回（JST 10時台）新しいファイルを確認し、記録用ブランチに保存する
+mkdir -p "$WT/state/exchanges"
+if [ "$(TZ=Asia/Tokyo date +%H)" = "10" ] || [ "${FORCE_EXCHANGE_REFRESH:-0}" = "1" ]; then
+  python3 scripts/refresh_okx.py --out "$WT/state/exchanges/okx_btc.json" || echo "⚠️ OKX の一覧の更新に失敗しました（前回の一覧で続けます）"
+fi
+[ -f "$WT/state/exchanges/okx_btc.json" ] && cp "$WT/state/exchanges/okx_btc.json" data/exchanges/okx_btc.json
+
 # --- 1回確認する（取りこぼしがあっても1回24ブロックまで。残りは次回）
 python3 main.py watch --once --max-blocks 24 \
   --state "$WT/state/watch_state.json" --alert-log "$WT/state/alerts.jsonl"

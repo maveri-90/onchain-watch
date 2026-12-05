@@ -144,3 +144,30 @@ def test_follow_old_coin_destination_to_exchange(tmp_path):
     moves = check_watchlist(api, es, 105, 110, derived, pause=0)
     assert moves[0].entity == OLD_COIN_ENTITY and moves[0].to_exchange_btc == pytest.approx(50)
     assert classify_moves(moves) == "warning"
+
+
+def test_sweep_like_consolidation_is_flagged():
+    from onchain_watch.watchlist import OLD_COIN_ENTITY
+    sweep_in = [(NEW, 50 * S)] + [(f"3Deposit{i:02d}AddressXXXXXXXXXXXXXXXXX"[:34], S) for i in range(12)]
+    t = tx("sweep", 108, sweep_in, [("bc1q" + "h" * 38, 62 * S)])
+    derived = {NEW: {"entity": OLD_COIN_ENTITY, "from_txid": "old", "added_height": 105}}
+    es = ents() + [Entity(OLD_COIN_ENTITY, "old_coins", [], ["x"])]
+    moves = check_watchlist(FakeAPI({NEW: [t]}), es, 105, 110, derived, pause=0)
+    m = moves[0]
+    assert m.likely_exchange and m.other_inputs == 12 and m.to_exchange_btc == 0
+    assert classify_moves(moves) == "warning"
+    assert "推定" in describe_moves(moves)
+    # 少数の入力なら推定しない
+    t2 = tx("small", 108, [(NEW, 50 * S), (OTHER, S)], [("bc1q" + "h" * 38, 51 * S)])
+    m2 = check_watchlist(FakeAPI({NEW: [t2]}), es, 105, 110, dict(derived), pause=0)[0]
+    assert not m2.likely_exchange
+
+
+def test_old_coin_chain_follows_smaller_amounts():
+    from onchain_watch.watchlist import OLD_COIN_ENTITY
+    nxt = "bc1q" + "k" * 38
+    t = tx("hop", 108, [(NEW, 50 * S)], [(nxt, 50 * S)])
+    derived = {NEW: {"entity": OLD_COIN_ENTITY, "from_txid": "old", "added_height": 105}}
+    es = ents() + [Entity(OLD_COIN_ENTITY, "old_coins", [], ["x"])]
+    check_watchlist(FakeAPI({NEW: [t]}), es, 105, 110, derived, pause=0)
+    assert derived[nxt]["entity"] == OLD_COIN_ENTITY

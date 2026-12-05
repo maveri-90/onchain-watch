@@ -47,6 +47,8 @@ class EntityMove:
     to_exchange_btc: float          # うち取引所のアドレスへ
     destinations: list = field(default_factory=list)  # [{"address", "btc", "label"}]
     followed: list = field(default_factory=list)      # 新たに追跡対象にしたアドレス
+    other_inputs: int = 0           # 同じ取引に入っていた、ほかのアドレスの数
+    likely_exchange: bool = False   # 取引所の入金の集約に似た取引（推定）
 
 
 def load_watchlist(path: str) -> list[Entity]:
@@ -101,7 +103,7 @@ def _addr_txs_since(api, address: str, after_height: int, max_pages: int = 20) -
 
 def check_watchlist(api, entities: list[Entity], after_height: int, to_height: int,
                     derived: dict, follow_min_btc: float = 100.0, max_derived: int = 200,
-                    pause: float = 0.2) -> list[EntityMove]:
+                    pause: float = 0.2, sweep_min_inputs: int = 10) -> list[EntityMove]:
     """after_height < 高さ <= to_height の取引から、監視対象のエンティティの「出ていく動き」を探す。
 
     derived: 自動で追跡対象に加えたアドレス {address: {"entity", "from_txid", "added_height"}}（更新される）
@@ -130,6 +132,11 @@ def check_watchlist(api, entities: list[Entity], after_height: int, to_height: i
                             if v.get("prevout") and v["prevout"].get("scriptpubkey_address") in mine)
                 if spent == 0:
                     continue  # 入金のみ
+                # 取引所は、利用者ごとの入金アドレスに入ったコインを、多数まとめて保管用アドレスへ移す。
+                # ほかの多数のアドレスと一緒に使われたら「取引所の入金だった可能性」とみなす（推定）
+                others = {v["prevout"].get("scriptpubkey_address") for v in tx.get("vin", [])
+                          if v.get("prevout") and v["prevout"].get("scriptpubkey_address") not in mine}
+                others.discard(None)
                 dests, to_ex, out_total = [], 0, 0
                 followed = []
                 for o in tx.get("vout", []):
@@ -142,7 +149,8 @@ def check_watchlist(api, entities: list[Entity], after_height: int, to_height: i
                     if known and known.category == "exchange":
                         to_ex += o["value"]
                     dests.append({"address": a, "btc": o["value"] / SATS, "label": label})
-                    if (e.follow and a and not known and o["value"] >= follow_min_btc * SATS
+                    min_btc = min(follow_min_btc, 10.0) if e.category == "old_coins" else follow_min_btc
+                    if (e.follow and a and not known and o["value"] >= min_btc * SATS
                             and len(derived) < max_derived):
                         derived[a] = {"entity": e.label, "from_txid": tx["txid"], "added_height": h}
                         owner[a] = e
@@ -152,7 +160,8 @@ def check_watchlist(api, entities: list[Entity], after_height: int, to_height: i
                                         block_height=h, block_time=tx["status"].get("block_time", 0),
                                         sent_btc=sent / SATS, to_exchange_btc=min(to_ex, sent) / SATS,
                                         destinations=sorted(dests, key=lambda d: -d["btc"]),
-                                        followed=followed))
+                                        followed=followed, other_inputs=len(others),
+                                        likely_exchange=len(others) >= sweep_min_inputs))
             if pause:
                 time.sleep(pause)
     return sorted(moves, key=lambda m: (m.block_height, m.entity))
@@ -179,7 +188,7 @@ def classify_moves(moves: list[EntityMove], info_btc: float = 10.0, warn_btc: fl
     for m in moves:
         s = by_entity.setdefault(m.entity, [0.0, 0.0])
         s[0] += m.sent_btc
-        s[1] += m.to_exchange_btc
+        s[1] += m.sent_btc if m.likely_exchange else m.to_exchange_btc  # 推定も取引所と同じ扱いで警戒
     if any(sent >= warn_btc or ex >= warn_exchange_btc for sent, ex in by_entity.values()):
         return "warning"
     if any(sent >= info_btc for sent, _ in by_entity.values()):
@@ -193,6 +202,9 @@ def describe_moves(moves: list[EntityMove], limit: int = 20) -> str:
         ex = f"（うち取引所へ {m.to_exchange_btc:,.2f} BTC）" if m.to_exchange_btc else ""
         lines.append(f"- {m.entity}: {m.sent_btc:,.2f} BTC を送金{ex} ブロック {m.block_height}"
                      f"\n  https://mempool.space/tx/{m.txid}")
+        if m.likely_exchange:
+            lines.append(f"    ※ ほかの {m.other_inputs} アドレスと一緒にまとめられた取引。"
+                         f"取引所の入金だった可能性があります（推定）")
         for d in m.destinations[:3]:
             lines.append(f"    → {d['btc']:,.2f} BTC {d['label'] or '（未知のアドレス）'} {d['address']}")
         if m.followed:
