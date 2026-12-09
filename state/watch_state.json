@@ -1,5 +1,5 @@
 {
- "last_height": 979351,
+ "last_height": 979353,
  "note": "2026-12-05 に古いコインの連続移動を見つけたため、ブロック 978,877 から確認を始める",
  "watch_derived": {
   "bc1q9v5ewrg3nj8swpk50myv6d8fgexx4tcqdegtezwjta6w44pr6m7sjnvg7y": {
@@ -1041,9 +1041,19 @@
    "entity": "サトシ時代のコインの移動先",
    "from_txid": "b5c680531b5af3ca5e85733888d3a968684aae24ccad269f46886ec5f4e335ec",
    "added_height": 979351
+  },
+  "bc1qxly5ugqpzjvd0mx4760qra0e4t0vz4d73rq8q2": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "d9483bb7553aa01e5cc59e3a758f23b8ee0fefd5926ff82f6d8ad774846e9b1c",
+   "added_height": 979352
+  },
+  "bc1qppfuprla6edtgsj734n3zxxa0w40sune8k0p24": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "c22bb620cff936b0e1b32567d4cdaa33786cd80cb4aa0e413fccf81fbaac3e1e",
+   "added_height": 979353
   }
  },
- "updated_at": "2026-12-09T00:43:03.054592+00:00",
+ "updated_at": "2026-12-09T01:42:25.664178+00:00",
  "exchange_daily": {},
  "action": {
   "level": "stop",
@@ -1055,7 +1065,7 @@
   "2026-12-06": 78,
   "2026-12-07": 84,
   "2026-12-08": 20,
-  "2026-12-09": 6
+  "2026-12-09": 8
  },
  "e1_last": "2026-12-06"
 }
