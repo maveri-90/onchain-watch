@@ -1,5 +1,5 @@
 {
- "last_height": 980434,
+ "last_height": 980441,
  "note": "2026-12-05 に古いコインの連続移動を見つけたため、ブロック 978,877 から確認を始める",
  "watch_derived": {
   "bc1q9v5ewrg3nj8swpk50myv6d8fgexx4tcqdegtezwjta6w44pr6m7sjnvg7y": {
@@ -1206,18 +1206,33 @@
    "entity": "サトシ時代のコインの移動先",
    "from_txid": "a51ce8e360ce5fd6ca161063d37a391bc3c68551ab5453065e5b4790c4e94941",
    "added_height": 980353
+  },
+  "3Efw7tjRVRszcEr1XGNAgNtioQHJw6Hj5K": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "0effe899d78c676c81bb424ea6f72e9a4a5bcb97184b2af239f9ddc152e45148",
+   "added_height": 980437
+  },
+  "3BD3iLjFtiYyxyKSQnZTAD6WkEWLWjhEqC": {
+   "entity": "サトシ時代のコインの移動先",
+   "from_txid": "0effe899d78c676c81bb424ea6f72e9a4a5bcb97184b2af239f9ddc152e45148",
+   "added_height": 980437
   }
  },
- "updated_at": "2026-12-16T16:43:21.418598+00:00",
+ "updated_at": "2026-12-16T17:42:52.476249+00:00",
  "exchange_daily": {},
- "action": {},
+ "action": {
+  "level": "caution",
+  "until": "2026-12-24 02:42",
+  "reason": "サトシ時代のコインの移動先から取引所へ 0.00 BTC（推定）",
+  "since": "2026-12-17 02:42"
+ },
  "old_daily": {
-  "2026-12-06": 78,
   "2026-12-07": 84,
   "2026-12-08": 20,
   "2026-12-09": 28,
   "2026-12-10": 1,
-  "2026-12-16": 1
+  "2026-12-16": 1,
+  "2026-12-17": 1
  },
  "e1_last": "2026-12-06"
 }
