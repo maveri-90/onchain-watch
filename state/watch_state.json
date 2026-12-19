@@ -1,5 +1,5 @@
 {
- "last_height": 980850,
+ "last_height": 980857,
  "note": "2026-12-05 に古いコインの連続移動を見つけたため、ブロック 978,877 から確認を始める",
  "watch_derived": {
   "bc1q9v5ewrg3nj8swpk50myv6d8fgexx4tcqdegtezwjta6w44pr6m7sjnvg7y": {
@@ -1218,7 +1218,7 @@
    "added_height": 980437
   }
  },
- "updated_at": "2026-12-19T22:44:57.995276+00:00",
+ "updated_at": "2026-12-19T23:45:45.235394+00:00",
  "exchange_daily": {},
  "action": {
   "level": "caution",
